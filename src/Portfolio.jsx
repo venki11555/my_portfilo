@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 
 /* ─── Google Fonts ─── */
 const FontLink = () => (
@@ -12,25 +13,25 @@ const GlobalStyle = () => (
   <style>{`
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #0d0d0f;
-      --bg2: #111115;
-      --bg3: #16161c;
-      --surface: rgba(255,255,255,0.04);
-      --surface-hover: rgba(255,255,255,0.07);
-      --border: rgba(255,255,255,0.08);
-      --border-hover: rgba(255,255,255,0.18);
-      --text: #e8e8f0;
-      --text-muted: rgba(232,232,240,0.5);
-      --text-faint: rgba(232,232,240,0.3);
-      --accent: #4f6ef7;
-      --accent2: #7c5cfc;
-      --accent-glow: rgba(79,110,247,0.35);
-      --green: #22c55e;
-      --gold: #f59e0b;
-      --radius: 12px;
-      --radius-sm: 8px;
-      --shadow: 0 4px 40px rgba(0,0,0,0.5);
-      --transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      --bg: #030305;
+      --bg2: #08080a;
+      --bg3: #0c0c10;
+      --surface: rgba(255,255,255,0.02);
+      --surface-hover: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.05);
+      --border-hover: rgba(0, 240, 255, 0.4);
+      --text: #f0f0f5;
+      --text-muted: rgba(240,240,245,0.6);
+      --text-faint: rgba(240,240,245,0.3);
+      --accent: #00f0ff;
+      --accent2: #ff00e5;
+      --accent-glow: rgba(0,240,255,0.4);
+      --green: #00ff88;
+      --gold: #ffb800;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 40px rgba(0,0,0,0.8);
+      --transition: 0.3s cubic-bezier(0.25, 1, 0.5, 1);
     }
     html { scroll-behavior: smooth; }
     body {
@@ -77,8 +78,8 @@ const GlobalStyle = () => (
     .bg-gradient {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
-        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(79,110,247,0.12) 0%, transparent 70%),
-        radial-gradient(ellipse 40% 30% at 80% 80%, rgba(124,92,252,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 20% -10%, rgba(0,240,255,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(255,0,229,0.05) 0%, transparent 60%),
         var(--bg);
     }
 
@@ -90,9 +91,10 @@ const GlobalStyle = () => (
       transition: background var(--transition), box-shadow var(--transition);
     }
     nav.scrolled {
-      background: rgba(13,13,15,0.9);
-      backdrop-filter: blur(20px);
-      box-shadow: 0 1px 0 var(--border);
+      background: rgba(3,3,5,0.7);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
     }
     .nav-logo {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -168,12 +170,11 @@ const GlobalStyle = () => (
 
     /* ── HERO ── */
     #hero {
-      min-height: 100vh;
       display: grid;
       grid-template-columns: 1fr 1fr;
       align-items: center;
       gap: 60px;
-      padding-top: 100px;
+      padding-top: 140px;
     }
     .hero-content { z-index: 1; }
     .hero-badge {
@@ -501,7 +502,7 @@ const GlobalStyle = () => (
     .project-link:hover { background: rgba(79,110,247,0.16); border-color: rgba(79,110,247,0.5); }
     .project-link-live { color: var(--green) !important; background: rgba(34,197,94,0.08) !important; border-color: rgba(34,197,94,0.2) !important; }
     .project-link-live:hover { background: rgba(34,197,94,0.16) !important; border-color: rgba(34,197,94,0.5) !important; }
-    .projects-footer { text-align: center; margin-top: 40px; }
+    .projects-footer { text-align: center; margin-top: 10px; }
 
     /* ── CLIENT WORK ── */
     .client-grid {
@@ -770,7 +771,7 @@ function Typewriter({ phrases }) {
 }
 
 /* ── Reveal on scroll ── */
-function useReveal() {
+function useReveal(deps = []) {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -784,7 +785,7 @@ function useReveal() {
     );
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, deps);
 }
 
 /* ── Tilt Card ── */
@@ -934,7 +935,16 @@ function getProjectHighlights(p) { return projectMetadata[p.name]?.highlights ||
 
 const internships = [
   {
-    year: "1 Year",
+    year: "Present",
+    role: "TL and Senior Web Developer",
+    company: "Worexa Technologies",
+    bullets: [
+      "Currently working as TL and Senior Web Developer",
+      "Overseeing full-stack and mobile application delivery",
+    ],
+  },
+  {
+    year: "2.5 Years",
     role: "Frontend Developer",
     company: "Infiny Global Private LTD",
     bullets: [
@@ -1009,6 +1019,38 @@ const clientIcons = {
   camera: <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg>,
 };
 
+/* ── 3D & Animation Components ── */
+function AnimatedSection({ children, id, style, className }) {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], [80, -80]);
+  const opacity = useTransform(scrollYProgress, [0, 0.15, 0.85, 1], [0, 1, 1, 0]);
+  const rotateX = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [10, 0, 0, -10]);
+  const scale = useTransform(scrollYProgress, [0, 0.15, 0.85, 1], [0.92, 1, 1, 0.95]);
+
+  return (
+    <motion.section
+      ref={ref} id={id} style={{ ...style, y, opacity, rotateX, scale, perspective: 1000, transformStyle: "preserve-3d" }} className={className}
+    >
+      {children}
+    </motion.section>
+  );
+}
+
+function Reveal3D({ children, delay = 0, className }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 40, rotateX: 15, scale: 0.95 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration: 0.7, delay, ease: [0.25, 1, 0.5, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 /* ─── MAIN ─── */
 export default function Portfolio() {
   const [githubProjects, setGithubProjects] = useState(fallbackProjects.map(normalizeProject));
@@ -1016,7 +1058,7 @@ export default function Portfolio() {
   const [navOpen, setNavOpen] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
 
-  useReveal();
+  useReveal([githubProjects]);
 
   useEffect(() => {
     const onScroll = () => setNavScrolled(window.scrollY > 40);
@@ -1088,8 +1130,8 @@ export default function Portfolio() {
       </nav>
 
       {/* HERO */}
-      <section id="hero" style={{ maxWidth: "1340px", margin: "0 auto" }}>
-        <div className="hero-content">
+      <AnimatedSection id="hero" style={{ maxWidth: "1340px", margin: "0 auto" }}>
+        <Reveal3D className="hero-content">
           <div className="hero-badge">
             <span className="hero-badge-dot" />
             Available for opportunities
@@ -1134,25 +1176,34 @@ export default function Portfolio() {
               +91 9182483997
             </a>
           </div>
-        </div>
+        </Reveal3D>
 
-        <div className="hero-image-wrap">
+        <Reveal3D delay={0.2} className="hero-image-wrap">
           <div className="hero-img-glow" />
-          <div className="hero-img-frame">
+          <motion.div 
+            whileHover={{ scale: 1.05, rotateY: 10, rotateX: -5 }} 
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            className="hero-img-frame"
+            style={{ transformStyle: "preserve-3d" }}
+          >
             <img
               src={`${process.env.PUBLIC_URL || ""}/hero-portrait.jpg`}
               alt="Kolakatla Venkatesh — Frontend Developer"
             />
-            <div className="hero-img-badge">
+            <motion.div 
+              initial={{ z: 50 }} 
+              whileHover={{ z: 80 }} 
+              className="hero-img-badge"
+            >
               <span className="avail-dot" />
               <div>
                 <div className="avail-text">Open to Work</div>
                 <div className="avail-sub">Frontend & Full-Stack Roles</div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
+            </motion.div>
+          </motion.div>
+        </Reveal3D>
+      </AnimatedSection>
 
       {/* COMPANIES STRIP */}
       <div id="companies">
@@ -1160,8 +1211,7 @@ export default function Portfolio() {
         <div className="companies-row">
           {[
             { name: "Infiny Global Pvt Ltd", icon: <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg> },
-            { name: "Sun Square Technologies", icon: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg> },
-            { name: "Besant Technologies", icon: <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></svg> },
+            { name: "Sun Square Technologies", icon: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg> }
           ].map(c => (
             <div key={c.name} className="company-badge">
               {c.icon}
@@ -1172,18 +1222,18 @@ export default function Portfolio() {
       </div>
 
       {/* ABOUT */}
-      <section id="about">
-        <div className="reveal">
+      <AnimatedSection id="about">
+        <Reveal3D>
           <div className="section-kicker">// About Me</div>
           <h2 className="section-title">Profile Overview</h2>
           <div className="section-divider" />
-        </div>
+        </Reveal3D>
 
-        <div className="stats-row reveal reveal-delay-1">
+        <Reveal3D delay={0.1} className="stats-row">
           {[
             ["7.8", "CGPA — B.Tech CSE"],
             ["85%", "ML Model Accuracy"],
-            ["1 Yr", "Banking App Frontend"],
+            ["2.5 Yr", "Banking App Frontend"],
             ["19", "Live Client Websites"],
             [`${projectCount}`, "GitHub Projects"],
           ].map(([n, l]) => (
@@ -1192,14 +1242,16 @@ export default function Portfolio() {
               <span className="stat-label">{l}</span>
             </div>
           ))}
-        </div>
+        </Reveal3D>
 
         <div className="about-grid">
           <div>
-            <p className="about-copy reveal">
-              {professionalSummary}
-            </p>
-            <div className="highlights-grid reveal reveal-delay-1">
+            <Reveal3D>
+              <p className="about-copy">
+                {professionalSummary}
+              </p>
+            </Reveal3D>
+            <Reveal3D delay={0.1} className="highlights-grid">
               {professionalHighlights.map(item => (
                 <div key={item.title} className="hl-card">
                   <div className="hl-icon">{item.icon}</div>
@@ -1207,15 +1259,15 @@ export default function Portfolio() {
                   <div className="hl-desc">{item.description}</div>
                 </div>
               ))}
-            </div>
+            </Reveal3D>
           </div>
 
           <div>
-            <div className="reveal" style={{ marginBottom: 28 }}>
+            <Reveal3D style={{ marginBottom: 28 }}>
               <div className="section-kicker">// Education</div>
               <h3 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: "1.4rem", fontWeight: 800, color: "var(--text)", letterSpacing: "-0.02em", marginBottom: 20 }}>Academic Background</h3>
-            </div>
-            <div className="edu-grid reveal reveal-delay-1">
+            </Reveal3D>
+            <Reveal3D delay={0.1} className="edu-grid">
               <div className="edu-card">
                 <div className="edu-degree">B.Tech — Computer Science & Engineering</div>
                 <div className="edu-school">JNTU Anantapur</div>
@@ -1230,46 +1282,48 @@ export default function Portfolio() {
                 <div className="edu-year">2018 — May 2020</div>
                 <div className="edu-cgpa">8.1 <span className="edu-cgpa-label">/ 10</span></div>
               </div>
-            </div>
+            </Reveal3D>
           </div>
         </div>
-      </section>
+      </AnimatedSection>
 
       {/* SKILLS */}
-      <section id="skills">
-        <div className="reveal">
+      <AnimatedSection id="skills">
+        <Reveal3D>
           <div className="section-kicker">// Capabilities</div>
           <h2 className="section-title">Technical Skills</h2>
           <div className="section-divider" />
           <p className="section-desc">
             My toolkit covers frontend implementation, backend fundamentals, AI/ML experimentation, and domain awareness for business and fintech-oriented products.
           </p>
-        </div>
+        </Reveal3D>
         <div className="skills-grid">
           {skills.map((s, i) => (
-            <TiltCard key={s.cat} className={`skill-card reveal reveal-delay-${(i % 4) + 1}`}>
-              <div className="skill-cat">{s.cat}</div>
-              <div className="skill-tags">
-                {s.tags.map(t => <span key={t} className="skill-tag">{t}</span>)}
-              </div>
-            </TiltCard>
+            <Reveal3D key={s.cat} delay={i * 0.1}>
+              <TiltCard className="skill-card">
+                <div className="skill-cat">{s.cat}</div>
+                <div className="skill-tags">
+                  {s.tags.map(t => <span key={t} className="skill-tag">{t}</span>)}
+                </div>
+              </TiltCard>
+            </Reveal3D>
           ))}
         </div>
-      </section>
+      </AnimatedSection>
 
       {/* EXPERIENCE */}
-      <section id="experience">
-        <div className="reveal">
+      <AnimatedSection id="experience">
+        <Reveal3D>
           <div className="section-kicker">// Work History</div>
           <h2 className="section-title">Experience</h2>
           <div className="section-divider" />
           <p className="section-desc">
             Each role has strengthened a different part of my profile, from production-facing UI delivery to full-stack development and AI/ML experimentation.
           </p>
-        </div>
+        </Reveal3D>
         <div className="timeline">
           {internships.map((item, i) => (
-            <div key={item.role} className={`tl-item reveal reveal-delay-${i + 1}`}>
+            <Reveal3D key={item.role} delay={i * 0.15} className="tl-item">
               <div className="tl-dot" />
               <div className="tl-card">
                 <div className="tl-header">
@@ -1281,79 +1335,81 @@ export default function Portfolio() {
                   {item.bullets.map(b => <li key={b}>{b}</li>)}
                 </ul>
               </div>
-            </div>
+            </Reveal3D>
           ))}
         </div>
-      </section>
+      </AnimatedSection>
 
       {/* PROJECTS */}
-      <section id="projects">
-        <div className="reveal">
+      <AnimatedSection id="projects">
+        <Reveal3D>
           <div className="section-kicker">// Featured Work</div>
           <h2 className="section-title">GitHub Projects</h2>
           <div className="section-divider" />
           <p className="section-desc">
             These projects represent the work that best reflects my current profile across personal branding, interface development, and broader engineering exposure.
           </p>
-        </div>
+        </Reveal3D>
         <div className="projects-grid">
           {githubProjects.map((project, idx) => (
-            <TiltCard key={project.html_url} className={`project-card reveal reveal-delay-${(idx % 3) + 1}`}>
-              <div className="project-num">0{idx + 1}</div>
-              <div className="project-title">{getProjectTitle(project)}</div>
-              <div className="project-repo">
-                <svg style={{ display: "inline", width: 11, height: 11, stroke: "currentColor", fill: "none", marginRight: 4, verticalAlign: "middle" }} viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></svg>
-                {getProjectRepoLabel(project)}
-              </div>
-              <div className="project-tags">
-                {getProjectTags(project).map(tag => (
-                  <span key={`${project.html_url}-${tag}`} className="project-tag">{tag}</span>
-                ))}
-              </div>
-              <p className="project-desc">{getProjectDescription(project)}</p>
-              {getProjectHighlights(project).length > 0 && (
-                <ul className="project-highlights">
-                  {getProjectHighlights(project).map(point => (
-                    <li key={`${project.name}-${point}`}>{point}</li>
+            <Reveal3D key={project.html_url} delay={idx * 0.1}>
+              <TiltCard className="project-card">
+                <div className="project-num">0{idx + 1}</div>
+                <div className="project-title">{getProjectTitle(project)}</div>
+                <div className="project-repo">
+                  <svg style={{ display: "inline", width: 11, height: 11, stroke: "currentColor", fill: "none", marginRight: 4, verticalAlign: "middle" }} viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></svg>
+                  {getProjectRepoLabel(project)}
+                </div>
+                <div className="project-tags">
+                  {getProjectTags(project).map(tag => (
+                    <span key={`${project.html_url}-${tag}`} className="project-tag">{tag}</span>
                   ))}
-                </ul>
-              )}
-              <div className="project-meta">Updated {formatProjectDate(project.pushed_at)}</div>
-              <div className="project-links">
-                <a href={project.html_url} target="_blank" rel="noreferrer" className="project-link">
-                  <svg style={{ width: 12, height: 12, stroke: "currentColor", fill: "none" }} viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></svg>
-                  View Repo
-                </a>
-                {project.homepage && (
-                  <a href={project.homepage} target="_blank" rel="noreferrer" className="project-link project-link-live">
-                    <svg style={{ width: 12, height: 12, stroke: "currentColor", fill: "none" }} viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
-                    Live Demo
-                  </a>
+                </div>
+                <p className="project-desc">{getProjectDescription(project)}</p>
+                {getProjectHighlights(project).length > 0 && (
+                  <ul className="project-highlights">
+                    {getProjectHighlights(project).map(point => (
+                      <li key={`${project.name}-${point}`}>{point}</li>
+                    ))}
+                  </ul>
                 )}
-              </div>
-            </TiltCard>
+                <div className="project-meta">Updated {formatProjectDate(project.pushed_at)}</div>
+                <div className="project-links">
+                  <a href={project.html_url} target="_blank" rel="noreferrer" className="project-link">
+                    <svg style={{ width: 12, height: 12, stroke: "currentColor", fill: "none" }} viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></svg>
+                    View Repo
+                  </a>
+                  {project.homepage && (
+                    <a href={project.homepage} target="_blank" rel="noreferrer" className="project-link project-link-live">
+                      <svg style={{ width: 12, height: 12, stroke: "currentColor", fill: "none" }} viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+                      Live Demo
+                    </a>
+                  )}
+                </div>
+              </TiltCard>
+            </Reveal3D>
           ))}
         </div>
-        <div className="projects-footer reveal">
+        <Reveal3D className="projects-footer">
           <a href={`https://github.com/${githubUsername}`} target="_blank" rel="noreferrer" className="btn-outline">
             <svg style={{ width: 16, height: 16, stroke: "currentColor", fill: "none" }} viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></svg>
             View All {projectCount} Repositories
           </a>
-        </div>
-      </section>
+        </Reveal3D>
+      </AnimatedSection>
 
       {/* CLIENT WORK */}
-      <section id="client-work">
-        <div className="reveal">
+      <AnimatedSection id="client-work">
+        <Reveal3D>
           <div className="section-kicker">// Live Websites Delivered</div>
           <h2 className="section-title">Client Work</h2>
           <div className="section-divider" />
           <p className="section-desc">
             19 live websites delivered across diverse industries — from legal platforms and e-commerce to education, events, HR systems, and technology companies. Each built and deployed under Worexa Technologies.
           </p>
-        </div>
+        </Reveal3D>
 
-        <div className="client-stats-row reveal reveal-delay-1">
+        <Reveal3D delay={0.1} className="client-stats-row">
           <div>
             <div className="client-stat-num">19</div>
             <div className="client-stat-label">Live Sites Delivered</div>
@@ -1366,80 +1422,87 @@ export default function Portfolio() {
             <div className="client-stat-num">100%</div>
             <div className="client-stat-label">Client-Facing Deployments</div>
           </div>
-        </div>
+        </Reveal3D>
 
         <div className="client-grid">
           {clientProjects.map((p, i) => (
-            <a
-              key={p.domain}
-              href={p.url}
-              target="_blank"
-              rel="noreferrer"
-              className={`client-card reveal reveal-delay-${(i % 4) + 1}`}
-            >
-              <div className="client-icon">{clientIcons[p.icon]}</div>
-              <div className="client-info">
-                <div className="client-domain">{p.domain}</div>
-                <div className="client-cat">{p.cat}</div>
-              </div>
-              <svg className="client-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
-            </a>
+            <Reveal3D key={p.domain} delay={(i % 4) * 0.1}>
+              <a
+                href={p.url}
+                target="_blank"
+                rel="noreferrer"
+                className="client-card"
+              >
+                <div className="client-icon">{clientIcons[p.icon]}</div>
+                <div className="client-info">
+                  <div className="client-domain">{p.domain}</div>
+                  <div className="client-cat">{p.cat}</div>
+                </div>
+                <svg className="client-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+              </a>
+            </Reveal3D>
           ))}
         </div>
-      </section>
+      </AnimatedSection>
 
       {/* CONTACT */}
-      <section id="contact">
-        <div className="reveal">
+      <AnimatedSection id="contact">
+        <Reveal3D>
           <div className="section-kicker">// Let's Connect</div>
           <h2 className="section-title">Get In Touch</h2>
           <div className="section-divider" />
-        </div>
+        </Reveal3D>
         <div className="contact-wrapper">
           <div>
-            <p className="contact-copy reveal">
-              I'm currently open to new opportunities — whether it's a full-time role, contract position, or collaborative project. If you have something in mind or just want to say hello, feel free to reach out.
-            </p>
+            <Reveal3D>
+              <p className="contact-copy">
+                I'm currently open to new opportunities — whether it's a full-time role, contract position, or collaborative project. If you have something in mind or just want to say hello, feel free to reach out.
+              </p>
+            </Reveal3D>
             <div className="contact-links-col">
               {[
                 { href: "mailto:venkateshkolakatla94@gmail.com", label: "venkateshkolakatla94@gmail.com", icon: <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg> },
                 { href: "tel:+919182483997", label: "+91 9182483997", icon: <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg> },
                 { href: "https://linkedin.com/in/k-venkatesh-b3b499235", label: "linkedin.com/in/k-venkatesh-b3b499235", target: "_blank", icon: <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" /></svg> },
                 { href: "https://github.com/venki11555", label: "github.com/venki11555", target: "_blank", icon: <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></svg> },
-              ].map(({ href, label, icon, target }) => (
-                <a key={href} href={href} target={target} rel={target ? "noreferrer" : undefined} className="contact-link-row reveal">
-                  {icon}
-                  {label}
-                </a>
+              ].map(({ href, label, icon, target }, i) => (
+                <Reveal3D key={href} delay={i * 0.1}>
+                  <a href={href} target={target} rel={target ? "noreferrer" : undefined} className="contact-link-row">
+                    {icon}
+                    {label}
+                  </a>
+                </Reveal3D>
               ))}
             </div>
           </div>
-
-          <div className="contact-panel reveal reveal-delay-2">
-            <div className="avail-banner">
-              <span className="avail-banner-dot" />
-              Currently Available
-            </div>
-            <div className="panel-title">Ready to Contribute</div>
-            <p className="panel-sub">
-              I bring strong frontend skills, full-stack awareness, and a genuine enthusiasm for building products that work well and look great.
-            </p>
-            <div className="panel-location">
-              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
-              Tirupati, Andhra Pradesh, India — Open to Remote
-            </div>
-            <div style={{ fontSize: "0.78rem", color: "var(--text-faint)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 12 }}>Current Focus</div>
-            <ul className="current-focus">
-              {currentFocus.map(f => (
-                <li key={f} className="focus-item">
-                  <span className="focus-dot" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-          </div>
+          
+          <Reveal3D delay={0.2}>
+            <TiltCard className="contact-panel">
+              <div className="avail-banner">
+                <span className="avail-banner-dot" />
+                Currently Available
+              </div>
+              <div className="panel-title">Ready to Contribute</div>
+              <p className="panel-sub">
+                I bring strong frontend skills, full-stack awareness, and a genuine enthusiasm for building products that work well and look great.
+              </p>
+              <div className="panel-location">
+                <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                Tirupati, Andhra Pradesh, India — Open to Remote
+              </div>
+              <div style={{ fontSize: "0.78rem", color: "var(--text-faint)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 12 }}>Current Focus</div>
+              <ul className="current-focus">
+                {currentFocus.map(f => (
+                  <li key={f} className="focus-item">
+                    <span className="focus-dot" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </TiltCard>
+          </Reveal3D>
         </div>
-      </section>
+      </AnimatedSection>
 
       {/* FOOTER */}
       <footer>
