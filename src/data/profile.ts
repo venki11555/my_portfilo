@@ -18,7 +18,7 @@ export const profile = {
   shortLocation: 'Bengaluru, Karnataka',
   email: 'venkateshkolakatla94@gmail.com',
   phone: '+91 9182483997',
-  resumeUrl: '/resume.pdf',
+  resumeUrl: './resume.pdf',
   roles: [
     'Full Stack Developer',
     'React & Node.js Engineer',

@@ -301,11 +301,18 @@ export function Contact() {
               {submitError && (
                 <div
                   role="alert"
-                  className="border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
+                  className="space-y-2 border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
                 >
-                  {submitError}{' '}
-                  <a href={`mailto:${profile.email}`} className="font-semibold underline">
-                    {profile.email}
+                  <p>{submitError}</p>
+                  <a
+                    href={`mailto:${profile.email}?subject=${encodeURIComponent(
+                      subject.trim() || `Portfolio Inquiry from ${name.trim()}`
+                    )}&body=${encodeURIComponent(
+                      `Hi Venkatesh,\n\n${message.trim()}\n\nBest regards,\n${name.trim()} (${email.trim()})`
+                    )}`}
+                    className="inline-block font-mono text-xs font-semibold uppercase tracking-wider underline"
+                  >
+                    Open in Email App ({profile.email}) →
                   </a>
                 </div>
               )}
