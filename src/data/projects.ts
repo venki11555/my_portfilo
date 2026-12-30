@@ -1,197 +1,179 @@
-export type ProjectCategory = 'Full-Stack' | 'Frontend' | 'Data & ML';
+import type { StackLayerId } from './layers';
 
-export interface ProjectItem {
+export interface ProjectEntry {
   id: string;
+  index: string;
   title: string;
   subtitle: string;
-  category: ProjectCategory;
   featured: boolean;
-  summary: string;
-  details: string[];
-  tech: string[];
-  /**
-   * Drop an image into `/public/projects/<name>.png` and set `imageUrl: '/projects/<name>.png'`
-   * to replace the built-in mock UI preview card.
-   */
-  imageUrl?: string;
-  /** Live production URL if publicly accessible */
+  layers: StackLayerId[];
+  problem: string;
+  built: string[];
+  stack: string[];
   liveUrl?: string;
-  /** Google Play Store URL if published */
   playStoreUrl?: string;
-  /** Optional repository URL */
   repoUrl?: string;
-  /** Visual accent for the mock UI thumbnail */
-  accent: 'indigo' | 'cyan' | 'violet' | 'emerald' | 'amber' | 'rose';
-  /** Mock UI layout hint for placeholder preview */
-  mockType: 'matrimony' | 'erp' | 'analytics' | 'hr' | 'care' | '3d' | 'realestate' | 'media' | 'ml';
+  /** 'synthetic' renders a clean synthetic Leaflet/Chart.js-style visual for C-Trace */
+  visualKind: 'screenshot-todo' | 'synthetic-cdr';
+  screenshotTodo?: string;
   statusNote?: string;
 }
 
-export const projectCategories: Array<'All' | ProjectCategory> = [
-  'All',
-  'Full-Stack',
-  'Frontend',
-  'Data & ML',
-];
-
-export const projects: ProjectItem[] = [
+export const projects: ProjectEntry[] = [
   {
     id: 'my-dear-partner',
+    index: '01',
     title: 'My Dear Partner',
-    subtitle: 'Matrimony Platform',
-    category: 'Full-Stack',
+    subtitle: 'Matrimony platform (Web, Android & iOS)',
     featured: true,
-    summary:
-      'End-to-end matrimony web platform featuring structured profile registration, multi-criteria discovery & filtering, matching workflows, and JWT authentication.',
-    details: [
-      'Built multi-step profile onboarding and verification flows backed by normalized PostgreSQL schemas.',
-      'Implemented preference-based profile filtering, match suggestions, and role-based JWT authentication.',
-      'Prepared production launch documentation including Terms of Service and Privacy Policy pages.',
+    layers: ['interface', 'api', 'data', 'deploy'],
+    problem:
+      'Needed an end-to-end matrimony platform supporting structured onboarding, preference-based discovery, and reliable mobile + web access.',
+    built: [
+      'Led development across the React frontend, Express REST API layer, and PostgreSQL data model.',
+      'Implemented registration, profile discovery and filtering, matching workflows, and JWT-based authentication.',
+      'Prepared product launch materials, including Terms of Service and Privacy Policy documentation.',
     ],
-    tech: ['React.js', 'Node.js', 'Express.js', 'PostgreSQL', 'JWT'],
+    stack: ['React.js', 'Node.js', 'Express.js', 'PostgreSQL', 'JWT'],
     playStoreUrl:
       'https://play.google.com/store/apps/details?id=com.mydearpartner&pcampaignid=web_share',
-    accent: 'rose',
-    mockType: 'matrimony',
+    visualKind: 'screenshot-todo',
+    screenshotTodo: 'TODO: Add My Dear Partner screenshot to public/projects/my-dear-partner.png',
     statusNote: 'Live on Google Play',
   },
   {
-    id: 'volpehub',
-    title: 'VolpeHub',
-    subtitle: 'School ERP & LMS',
-    category: 'Full-Stack',
+    id: 'appuge',
+    index: '02',
+    title: 'Appuge',
+    subtitle: 'Childcare & pediatric care platform (Family, Nanny & Doctor apps)',
     featured: true,
-    summary:
-      'Production school management & learning platform serving staff, students, and administrators with role-specific dashboards and academic workflows.',
-    details: [
-      'Engineered administrative and academic modules for attendance, scheduling, student records, and role-based access.',
-      'Designed PostgreSQL relational models and Express/Node.js APIs for fast, consistent dashboard queries.',
-      'Deployed and maintained in production at volpehub.in with Nginx, PM2, and SSL, plus mobile app on Google Play.',
+    layers: ['interface', 'api', 'data'],
+    problem:
+      'Coordinating families, nannies, and pediatric doctors required separate role-specific apps backed by one shared, consistent API.',
+    built: [
+      'Contributing to a multi-application platform for families, nannies, and doctors backed by a shared Django REST API.',
+      'Structured shared API contracts and role boundaries across the three client workflows.',
     ],
-    tech: ['React.js', 'Node.js', 'PostgreSQL', 'Nginx', 'PM2'],
-    liveUrl: 'https://volpehub.in',
-    playStoreUrl:
-      'https://play.google.com/store/apps/details?id=in.volpehub&pcampaignid=web_share',
-    accent: 'indigo',
-    mockType: 'erp',
+    stack: ['Django REST Framework', 'Python', 'REST APIs', 'Mobile Apps'],
+    visualKind: 'screenshot-todo',
+    screenshotTodo: 'TODO: Add Appuge screenshot & links to public/projects/appuge.png',
+    statusNote: 'TODO: Add live / repo URL',
   },
   {
     id: 'c-trace',
+    index: '03',
     title: 'C-Trace',
-    subtitle: 'Forensic Call-Record Analysis Dashboard',
-    category: 'Full-Stack',
+    subtitle: 'Call record analysis dashboard (Synthetic data only)',
     featured: true,
-    summary:
-      'Interactive analytics dashboard transforming structured call-detail records into geospatial map plots and visual frequency timelines.',
-    details: [
-      'Integrated Leaflet maps to plot tower locations, movement corridors, and geographic clusters.',
-      'Built Chart.js visualisations for call frequency, peak activity windows, and contact networks.',
-      'Streamlined structured record ingestion and filtering via Node.js APIs.',
+    layers: ['interface', 'api', 'data'],
+    problem:
+      'Structured call-detail records are difficult to inspect in raw tables; teams needed fast geospatial and frequency views.',
+    built: [
+      'Built an analytics dashboard using map-based (Leaflet) and chart-based (Chart.js) visualisations to present structured call-record data.',
+      'All previews shown here use synthetic sample data only — no real records.',
     ],
-    tech: ['React.js', 'Node.js', 'Leaflet', 'Chart.js'],
-    accent: 'cyan',
-    mockType: 'analytics',
-    statusNote: 'Internal / Client Deployment (placeholder)',
+    stack: ['React.js', 'Node.js', 'Leaflet', 'Chart.js'],
+    visualKind: 'synthetic-cdr',
+    statusNote: 'Shown with synthetic data only',
+  },
+  {
+    id: 'volpehub',
+    index: '04',
+    title: 'VolpeHub',
+    subtitle: 'School ERP and LMS',
+    featured: false,
+    layers: ['interface', 'api', 'data', 'deploy'],
+    problem:
+      'Schools needed unified administrative and academic workflows for staff, students, and administrators.',
+    built: [
+      'Led development of a school management platform across web, Android, and iOS.',
+      'Designed data-driven dashboards and PostgreSQL structures, and supported production deployment with Nginx and PM2.',
+    ],
+    stack: ['React.js', 'Node.js', 'PostgreSQL', 'Nginx', 'PM2'],
+    liveUrl: 'https://httpsvolpehub.com/',
+    playStoreUrl:
+      'https://play.google.com/store/apps/details?id=in.volpehub&pcampaignid=web_share',
+    visualKind: 'screenshot-todo',
   },
   {
     id: 'hr-offer-letter',
-    title: 'HR Offer-Letter Management System',
-    subtitle: 'Automated Document & Email Workflow',
-    category: 'Full-Stack',
-    featured: true,
-    summary:
-      'Authenticated HR portal automating offer-letter generation, branded PDF rendering, and direct candidate email delivery.',
-    details: [
-      'Implemented JWT-protected HR access for creating, previewing, and issuing offer letters.',
-      'Automated structured PDF generation from candidate compensation and role templates.',
-      'Added integrated email dispatch with status tracking to replace manual document handling.',
+    index: '05',
+    title: 'HR Offer-Letter System',
+    subtitle: 'PDF generation, email delivery, employee management, JWT login',
+    featured: false,
+    layers: ['interface', 'api', 'deploy'],
+    problem: 'Manual offer-letter creation and emailing slowed down HR operations.',
+    built: [
+      'Developed an HR workflow for managing offer letters, including authenticated JWT access, employee management, automated PDF generation, and email delivery.',
     ],
-    tech: ['React.js', 'Node.js', 'JWT', 'PDF Generation'],
-    accent: 'emerald',
-    mockType: 'hr',
-    statusNote: 'Enterprise Workflow (placeholder)',
+    stack: ['React.js', 'Node.js', 'JWT', 'PDF Generation'],
+    visualKind: 'screenshot-todo',
   },
   {
-    id: 'appuge',
-    title: 'Appuge',
-    subtitle: 'Childcare & Pediatric Care Platform',
-    category: 'Full-Stack',
-    featured: true,
-    summary:
-      'Multi-application platform connecting families, nannies, and pediatric doctors on top of a shared Django REST Framework backend.',
-    details: [
-      'Powered multiple dedicated mobile client apps through unified, versioned Django REST APIs.',
-      'Modeled role-specific workflows for parent bookings, caregiver availability, and pediatric consultations.',
-      'Ensured clean API contracts and permission boundaries across user roles.',
+    id: 'musicverse',
+    index: '06',
+    title: 'MusicVerse',
+    subtitle: 'Music streaming web app',
+    featured: false,
+    layers: ['interface'],
+    problem: 'A web application for browsing and streaming music in the browser.',
+    built: [
+      'Built the MusicVerse music streaming web app. (TODO: Confirm full tech stack and add repository/demo link.)',
     ],
-    tech: ['Django REST Framework', 'Python', 'REST APIs', 'Mobile Apps'],
-    accent: 'violet',
-    mockType: 'care',
-    statusNote: 'Multi-App Backend (placeholder)',
+    stack: ['TODO: Confirm stack'],
+    visualKind: 'screenshot-todo',
   },
-  // Additional smaller grid projects
   {
     id: '3d-wedding',
-    title: '3D Wedding Invitation Website',
-    subtitle: 'Interactive Three.js & Parallax Experience',
-    category: 'Frontend',
+    index: '07',
+    title: '3D Wedding Invitation',
+    subtitle: 'Three.js & parallax experience',
     featured: false,
-    summary:
-      'Bespoke interactive wedding invitation combining Three.js 3D scenes with smooth scroll-driven parallax storytelling.',
-    details: [
-      'Crafted lightweight 3D ambient accents and layered parallax sections tuned for mobile and desktop viewports.',
-      'Focused on smooth frame rates and celebratory typography.',
-    ],
-    tech: ['Three.js', 'React', 'Parallax', 'CSS3'],
-    accent: 'amber',
-    mockType: '3d',
+    layers: ['interface'],
+    problem: 'An interactive digital invitation designed to feel memorable across desktop and mobile.',
+    built: ['Built a 3D wedding invitation website using Three.js and scroll-driven parallax.'],
+    stack: ['Three.js', 'Parallax', 'CSS3'],
+    visualKind: 'screenshot-todo',
   },
   {
     id: 'suraksha-builders',
-    title: 'Suraksha Builders and Developers',
-    subtitle: 'Responsive Real-Estate Website',
-    category: 'Frontend',
+    index: '08',
+    title: 'Suraksha Builders & Developers',
+    subtitle: 'Responsive real-estate website',
     featured: false,
-    summary:
-      'Modern, mobile-first real-estate showcase highlighting residential projects, floor plans, and inquiry workflows.',
-    details: [
-      'Designed clean property listing cards, location highlights, and responsive navigation.',
-      'Built for fast static delivery and clear lead capture.',
-    ],
-    tech: ['React.js', 'Responsive UI', 'Tailwind CSS'],
-    accent: 'indigo',
-    mockType: 'realestate',
+    layers: ['interface'],
+    problem: 'Showcase residential projects, floor plans, and inquiry workflows on mobile and desktop.',
+    built: ['Built a responsive real-estate website for Suraksha Builders and Developers.'],
+    stack: ['React.js', 'Tailwind CSS', 'Responsive UI'],
+    visualKind: 'screenshot-todo',
   },
   {
     id: 'karnataka-suman-tv',
+    index: '09',
     title: 'Karnataka Suman TV Platform',
-    subtitle: 'Media-Focused Browsing UI',
-    category: 'Frontend',
+    subtitle: 'Media browsing web platform',
     featured: false,
-    summary:
-      'Content-first media browsing interface structured for regional video categories, featured streams, and quick discovery.',
-    details: [
-      'Built category-driven media grids and responsive playback/detail layouts.',
-      'Prioritized fast visual scanning and clean mobile ergonomics.',
-    ],
-    tech: ['React.js', 'JavaScript', 'Responsive UI'],
-    accent: 'rose',
-    mockType: 'media',
+    layers: ['interface'],
+    problem: 'Organize regional video categories and featured streams for quick discovery.',
+    built: ['Built a media-focused browsing interface structured for regional video discovery.'],
+    stack: ['React.js', 'JavaScript', 'Responsive UI'],
+    visualKind: 'screenshot-todo',
   },
   {
-    id: 'used-car-price-prediction',
+    id: 'used-car-price',
+    index: '10',
     title: 'Used Car Price Prediction',
-    subtitle: 'Supervised ML Regression Pipeline',
-    category: 'Data & ML',
+    subtitle: 'Supervised ML regression pipeline',
     featured: false,
-    summary:
-      'End-to-end machine learning pipeline predicting used vehicle resale prices with 85% reported accuracy.',
-    details: [
-      'Performed data cleaning, outlier handling, and feature engineering on vehicle attributes.',
-      'Trained and evaluated scikit-learn regression models with hyperparameter tuning, achieving 85% reported accuracy.',
+    layers: ['data'],
+    problem: 'Estimate used vehicle resale prices from historical vehicle attributes.',
+    built: [
+      'Built a Python & scikit-learn regression pipeline with preprocessing and evaluation (reported model accuracy of 85% from resume).',
     ],
-    tech: ['Python', 'scikit-learn', 'Pandas', 'NumPy'],
-    accent: 'cyan',
-    mockType: 'ml',
+    stack: ['Python', 'Scikit-learn', 'Pandas', 'NumPy'],
+    visualKind: 'screenshot-todo',
   },
 ];
+
+export const featuredProjects = projects.filter((p) => p.featured);
+export const compactProjects = projects.filter((p) => !p.featured);
